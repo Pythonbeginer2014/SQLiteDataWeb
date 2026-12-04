@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Internal Data Portal{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .welcome-banner {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #0066cc;
+            border-radius: 6px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .welcome-banner h1 {
+            margin: 0 0 0.35rem 0;
+            font-size: 1.45rem;
+            color: #0f172a;
+        }
+
+        .welcome-banner p {
+            margin: 0;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+
+        .welcome-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .portal-btn {
+            display: inline-block;
+            padding: 0.45rem 0.9rem;
+            background: #0066cc;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .portal-btn:hover {
+            background: #0052a3;
+        }
+
+        .category-section {
+            margin-bottom: 2rem;
+        }
+
+        .category-heading {
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #374151;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .db-card {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .db-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .db-card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        .db-card-title:hover {
+            text-decoration: underline;
+        }
+
+        .table-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        .table-pill {
+            background: #f3f4f6;
+            color: #1f2937;
+            text-decoration: none;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .table-pill:hover {
+            background: #e5e7eb;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="welcome-banner">
+        <div>
+            <h1>Internal Data Portal</h1>
+            <p>
+                Welcome{% if actor %}, <strong>{{ actor.id }}</strong>{% endif %}!
+            </p>
+            <p>
+                Select a database below to explore tables or run SQL queries.
+            </p>
+        </div>
+    </div>
+
+    {# Build a flat list enriched with each database's category and short_name (excluding _memory/_internal) #}
+    {% set enriched_dbs = [] %}
+    {% for db in databases %}
+        {% if not db.name.startswith("_") %}
+            {% set info = db_categories.get(db.name, {"category": "General", "short_name": db.name}) %}
+            {% set _ = enriched_dbs.append({
+      "name": db.name,
+      "short_name": info.short_name,
+      "category": info.category,
+      "table_list": db.tables_and_views_truncated or []
+    }) %}
+        {% endif %}
+    {% endfor %}
+
+    {# Group databases by subdirectory category #}
+    {% for category, group in enriched_dbs | groupby("category") %}
+        <div class="category-section">
+            <h2 class="category-heading">{{ category }}</h2>
+
+            {% for db in group %}
+                <div class="db-card">
+                    <div class="db-card-header">
+                        <a href="{{ urls.database(db.name) }}" class="db-card-title">{{ db.short_name }}</a>
+                        <a href="{{ urls.database(db.name) }}">Run SQL &rarr;</a>
+                    </div>
+
+                    {% if db.table_list %}
+                        <div class="table-pills">
+                            {% for table in db.table_list %}
+                                <a href="{{ urls.table(db.name, table.name) }}" class="table-pill">
+                                    {{ table.name }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+{% endblock %}

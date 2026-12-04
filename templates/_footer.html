@@ -1,0 +1,50 @@
+<footer>
+    Internal Analytics Portal &mdash; Authorized Personnel Only
+</footer>
+
+<style>
+    /* Hide .schema export links */
+    li:has(> a[href$="/-/schema"]),
+    a[href$="/-/schema"],
+    a[href$="/schema"],
+    a[href$=".schema"] {
+        display: none !important;
+    }
+
+    /* Hide the "Table schema" / CREATE TABLE toggle & SQL box on table pages */
+    details.table-schema,
+    .table-schema,
+    pre.wrapped-sql {
+        display: none !important;
+    }
+
+    /* Hide suggested facets and column filter controls */
+    .suggested-facets,
+    .facet-results,
+    form.filters {
+        display: none !important;
+    }
+
+</style>
+
+{% if actor and actor.id == "admin" %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const menuList = document.querySelector(".nav-menu-inner ul, details.nav-menu ul");
+            if (menuList && !menuList.querySelector('a[href="/-/create-token"]')) {
+                const li = document.createElement("li");
+                li.innerHTML = '<a href="/-/create-token">Create API Token</a>';
+                menuList.appendChild(li);
+            }
+        });
+    </script>
+{% else %}
+    <style>
+        /* Hide built-in Create API token link for non-admin users */
+        li:has(> a[href$="/-/create-token"]),
+        a[href$="/-/create-token"] {
+            display: none !important;
+        }
+    </style>
+{% endif %}
+

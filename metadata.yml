@@ -1,0 +1,31 @@
+title: Internal Data Portal
+
+settings:
+  sql_time_limit_ms: 12000
+
+allow:
+  id:
+    - analyst
+    - admin
+
+permissions:
+  create-token:
+    id: admin
+
+databases:
+  legislate_legislators:
+    allow:
+      id: [analyst, admin]
+
+  LIB_library:
+    allow:
+      id: [admin,]
+
+plugins:
+
+  datasette-redirect-forbidden:
+    redirect_to: /-/login
+
+  datasette-auth-passwords:
+    analyst_password_hash: "pbkdf2_sha256$480000$55377715f5c0c531f888842986cc3bec$snCwbYP6+TuNH1qR1vAlvHodeBN1yn36zCZDkVnTVTI="
+    admin_password_hash: "pbkdf2_sha256$480000$55377715f5c0c531f888842986cc3bec$snCwbYP6+TuNH1qR1vAlvHodeBN1yn36zCZDkVnTVTI="

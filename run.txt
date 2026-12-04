@@ -1,0 +1,3 @@
+datasette --host 0.0.0.0 --port 8001 -m metadata.yml --template-dir templates --plugins-dir plugins
+
+python run.py --host 0.0.0.0 --port 8001 -m metadata.yml --template-dir templates --plugins-dir plugins
