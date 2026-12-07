@@ -1,5 +1,6 @@
 import asyncio
 import re
+import sqlite3
 from pathlib import Path
 
 from datasette import hookimpl
@@ -49,6 +50,37 @@ def disable_count_queries(db: Database):
     db._count_disabled = True
 
 
+def make_inspect_stub(db_file: Path | None) -> dict:
+    if not db_file or not db_file.exists():
+        return {"hash": "0-0", "size": 0, "tables": {}}
+
+    stat = db_file.stat()
+    tables = {}
+    try:
+        with sqlite3.connect(f"file:{db_file.resolve()}?mode=ro", uri=True) as conn:
+            rows = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+            ).fetchall()
+            for (table_name,) in rows:
+                info = conn.execute(f'PRAGMA table_info("{table_name}")').fetchall()
+                tables[table_name] = {
+                    "name": table_name,
+                    "columns": [r[1] for r in info],
+                    "primary_keys": [r[1] for r in info if r[5]],
+                    "count": 0,
+                    "hidden": False,
+                    "fts_table": None,
+                }
+    except sqlite3.Error:
+        pass
+
+    return {
+        "hash": f"{stat.st_size}-{int(stat.st_mtime)}",
+        "size": stat.st_size,
+        "tables": tables,
+    }
+
+
 def make_db_info(db_file: Path) -> tuple[str, str, str]:
     rel_path = db_file.relative_to(DB_FOLDER).with_suffix("")
     parts = rel_path.parts
@@ -62,6 +94,8 @@ def make_db_info(db_file: Path) -> tuple[str, str, str]:
 
 def sync_databases(datasette):
     DB_FOLDER.mkdir(exist_ok=True)
+    if datasette.inspect_data is None:
+        datasette.inspect_data = {}
 
     found_files: dict[str, tuple[Path, str, str]] = {}
     for db_file in DB_FOLDER.rglob("*.db"):
@@ -72,6 +106,7 @@ def sync_databases(datasette):
     # Attach newly added .db files
     for db_name, (db_file, category, short_name) in found_files.items():
         if db_name not in datasette.databases:
+            datasette.inspect_data.setdefault(db_name, make_inspect_stub(db_file))
             db = Database(
                 datasette,
                 path=str(db_file.resolve()),
@@ -131,7 +166,12 @@ def extra_body_script(template):
 
 @hookimpl
 def startup(datasette):
-    for db in datasette.databases.values():
+    if datasette.inspect_data is None:
+        datasette.inspect_data = {}
+
+    for db_name, db in datasette.databases.items():
+        db_path = Path(db.path) if getattr(db, "path", None) else None
+        datasette.inspect_data.setdefault(db_name, make_inspect_stub(db_path))
         disable_count_queries(db)
 
     sync_databases(datasette)
