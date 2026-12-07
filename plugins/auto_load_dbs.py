@@ -1,13 +1,52 @@
 import asyncio
-import json
 import re
 from pathlib import Path
+
 from datasette import hookimpl
 from datasette.database import Database
 
 DB_FOLDER = Path("databases")
 MANAGED_DBS: set[str] = set()
 DB_CATEGORIES: dict[str, dict] = {}
+
+
+class EmptyCountResult:
+    rows = [(0,)]
+
+    def first(self):
+        return (0,)
+
+    def __iter__(self):
+        return iter(self.rows)
+
+
+def disable_count_queries(db: Database):
+    if getattr(db, "_count_disabled", False):
+        return
+    orig_execute = db.execute
+
+    async def fast_execute(
+        sql,
+        params=None,
+        truncate=False,
+        custom_time_limit=None,
+        page_size=None,
+        log_sql_errors=True,
+    ):
+        normalized = " ".join(sql.strip().lower().split())
+        if normalized.startswith("select count(*) from "):
+            return EmptyCountResult()
+        return await orig_execute(
+            sql,
+            params=params,
+            truncate=truncate,
+            custom_time_limit=custom_time_limit,
+            page_size=page_size,
+            log_sql_errors=log_sql_errors,
+        )
+
+    db.execute = fast_execute
+    db._count_disabled = True
 
 
 def make_db_info(db_file: Path) -> tuple[str, str, str]:
@@ -19,22 +58,6 @@ def make_db_info(db_file: Path) -> tuple[str, str, str]:
     category = " / ".join(parts[:-1]) if len(parts) > 1 else "General"
     short_name = parts[-1]
     return db_name, category, short_name
-
-
-def load_inspect_data(db_file: Path) -> dict | None:
-    """
-    Loads pre-calculated inspect data from 'foo.db.inspect.json'.
-    """
-    inspect_file = db_file.with_suffix(db_file.suffix + ".inspect.json")
-    if not inspect_file.is_file():
-        return None
-
-    try:
-        raw = json.loads(inspect_file.read_text(encoding="utf-8"))
-        return next(iter(raw.values()), None)
-    except Exception as e:
-        print(f"Warning: Failed to read {inspect_file}: {e}")
-        return None
 
 
 def sync_databases(datasette):
@@ -49,20 +72,13 @@ def sync_databases(datasette):
     # Attach newly added .db files
     for db_name, (db_file, category, short_name) in found_files.items():
         if db_name not in datasette.databases:
-            inspect_entry = load_inspect_data(db_file)
-            if inspect_entry:
-                if datasette.inspect_data is None:
-                    datasette.inspect_data = {}
-                datasette.inspect_data[db_name] = inspect_entry
-
-            datasette.add_database(
-                Database(
-                    datasette,
-                    path=str(db_file.resolve()),
-                    is_mutable=False,
-                ),
-                name=db_name,
+            db = Database(
+                datasette,
+                path=str(db_file.resolve()),
+                is_mutable=False,
             )
+            disable_count_queries(db)
+            datasette.add_database(db, name=db_name)
             MANAGED_DBS.add(db_name)
         DB_CATEGORIES[db_name] = {
             "category": category,
@@ -88,7 +104,36 @@ def extra_template_vars(template):
 
 
 @hookimpl
+def extra_body_script(template):
+    if template in ("index.html", "database.html", "table.html"):
+        return """
+        (function() {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            const toRemove = [];
+            let node;
+            while ((node = walker.nextNode())) {
+                const text = node.nodeValue.trim();
+                if (text === "0 rows" || text === "(0 rows)") {
+                    toRemove.push(node.parentElement);
+                } else if (node.nodeValue.includes("0 rows")) {
+                    node.nodeValue = node.nodeValue
+                        .replace(/\\s*\\(0 rows\\)/g, "")
+                        .replace(/\\b0 rows\\b/g, "");
+                }
+            }
+            toRemove.forEach(el => {
+                if (el && el.tagName !== "BODY") el.remove();
+            });
+        })();
+        """
+    return ""
+
+
+@hookimpl
 def startup(datasette):
+    for db in datasette.databases.values():
+        disable_count_queries(db)
+
     sync_databases(datasette)
 
     async def watch_folder():
