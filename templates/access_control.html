@@ -2,197 +2,434 @@
 {% block title %}Database Access Control{% endblock %}
 
 {% block extra_head %}
-<style>
-  .acl-wrap { max-width: 1080px; margin: 20px auto; }
-  .acl-two-col { display: grid; grid-template-columns: 1fr 1.35fr; gap: 20px; margin-bottom: 24px; }
-  .acl-card { background: #fff; border: 1px solid #d0d7de; border-radius: 6px; padding: 20px; margin-bottom: 24px; }
-  .acl-two-col .acl-card { margin-bottom: 0; }
-  .acl-card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid #eaeef2; padding-bottom: 8px; }
-  .acl-row { display: flex; gap: 10px; align-items: end; margin-bottom: 14px; flex-wrap: wrap; }
-  .acl-grid { display: grid; grid-template-columns: 120px 1fr 1.5fr auto auto; gap: 12px; align-items: end; }
-  .acl-field { flex: 1; min-width: 110px; }
-  .acl-wrap label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
-  .acl-wrap input[type="text"], .acl-wrap input[type="password"], .acl-wrap select { width: 100%; padding: 7px 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-  .acl-check { display: flex; align-items: center; gap: 6px; padding-bottom: 7px; white-space: nowrap; }
-  .acl-btn { cursor: pointer; border: none; border-radius: 4px; padding: 8px 14px; font-weight: 600; background: #0969da; color: #fff; white-space: nowrap; }
-  .acl-del { cursor: pointer; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.8rem; background: #cf222e; color: #fff; }
-  .acl-tag-role { background: #fbefff; color: #8250df; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; margin-right: 4px; }
-  .acl-tag-user { background: #ddf4ff; color: #0969da; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; margin-right: 4px; }
-  .acl-badge-read { background: #dafbe1; color: #1a7f37; padding: 3px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
-  .acl-badge-sql { background: #fff8c5; color: #9a6700; padding: 3px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
-  .acl-banner { background: #dafbe1; border: 1px solid #4ac26b; color: #1a7f37; padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-weight: 600; }
-  @media (max-width: 900px) { .acl-two-col, .acl-grid { grid-template-columns: 1fr; } }
-</style>
+    <style>
+        .acl-wrap {
+            max-width: 1080px;
+            margin: 20px auto;
+        }
+
+        .acl-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .acl-card {
+            background: #fff;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .acl-two-col .acl-card {
+            margin-bottom: 0;
+        }
+
+        .acl-card h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #eaeef2;
+            padding-bottom: 8px;
+        }
+
+        .acl-row {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .acl-grid {
+            display: grid;
+            grid-template-columns: 120px 1fr 1.6fr auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .acl-field {
+            flex: 1;
+            min-width: 110px;
+        }
+
+        .acl-wrap label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .acl-wrap input[type="text"], .acl-wrap input[type="password"], .acl-wrap select {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .acl-check {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-bottom: 7px;
+            white-space: nowrap;
+        }
+
+        .acl-btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 14px;
+            font-weight: 600;
+            background: #0969da;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        .acl-del {
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            background: #cf222e;
+            color: #fff;
+        }
+
+        .acl-tag-role {
+            background: #fbefff;
+            color: #8250df;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .acl-tag-user {
+            background: #ddf4ff;
+            color: #0969da;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .acl-badge-read {
+            background: #dafbe1;
+            color: #1a7f37;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .acl-badge-sql {
+            background: #fff8c5;
+            color: #9a6700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .acl-banner {
+            background: #dafbe1;
+            border: 1px solid #4ac26b;
+            color: #1a7f37;
+            padding: 10px 14px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .db-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .db-dropdown summary {
+            list-style: none;
+            padding: 7px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            font-size: 0.95rem;
+        }
+
+        .db-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .db-dropdown summary::after {
+            content: "▼";
+            font-size: 0.7rem;
+            color: #57606a;
+        }
+
+        .db-dropdown[open] summary::after {
+            content: "▲";
+        }
+
+        .db-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            margin-top: 4px;
+            background: #fff;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            max-height: 240px;
+            overflow-y: auto;
+            padding: 6px 0;
+        }
+
+        .db-menu label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .db-menu label:hover {
+            background: #f6f8fa;
+        }
+
+        @media (max-width: 900px) {
+            .acl-two-col, .acl-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 {% endblock %}
 
 {% block content %}
-<div class="acl-wrap">
-  <h1>Database Access Control</h1>
-  {% if message %}<div class="acl-banner">{{ message }}</div>{% endif %}
+    <div class="acl-wrap">
+        <h1>Database Access Control</h1>
+        {% if message %}
+            <div class="acl-banner">{{ message }}</div>{% endif %}
 
-  <div class="acl-two-col">
-    <div class="acl-card">
-      <h2>1. Manage Roles</h2>
-      <form method="post" class="acl-row">
-        <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
-        <input type="hidden" name="op" value="add_role">
-        <div class="acl-field">
-          <label for="role_name">Role Name</label>
-          <input type="text" id="role_name" name="role_name" placeholder="e.g. analyst" required>
+        <div class="acl-two-col">
+            <div class="acl-card">
+                <h2>1. Manage Roles</h2>
+                <form method="post" class="acl-row">
+                    <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
+                    <input type="hidden" name="op" value="add_role">
+                    <div class="acl-field">
+                        <label for="role_name">Role Name</label>
+                        <input type="text" id="role_name" name="role_name" placeholder="e.g. analyst" required>
+                    </div>
+                    <div class="acl-field">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" name="description" placeholder="Optional note">
+                    </div>
+                    <button type="submit" class="acl-btn">Add Role</button>
+                </form>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Role</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for role in roles %}
+                        <tr>
+                            <td><span class="acl-tag-role">ROLE</span> <strong>{{ role.name }}</strong></td>
+                            <td>{{ role.description }}</td>
+                            <td>
+                                <form method="post" style="margin:0;">
+                                    <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
+                                    <input type="hidden" name="op" value="delete_role">
+                                    <input type="hidden" name="role_name" value="{{ role.name }}">
+                                    <button type="submit" class="acl-del">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3">No roles created yet.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="acl-card">
+                <h2>2. Add User &amp; Assign Role</h2>
+                <form method="post" class="acl-row">
+                    <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
+                    <input type="hidden" name="op" value="assign_user_role">
+                    <div class="acl-field">
+                        <label for="user_id">User ID</label>
+                        <input type="text" id="user_id" name="user_id" placeholder="e.g. alice" required>
+                    </div>
+                    <div class="acl-field">
+                        <label for="default_password">Default Password</label>
+                        <input type="password" id="default_password" name="default_password" placeholder="Set password">
+                    </div>
+                    <div class="acl-field">
+                        <label for="assign_role_name">Role</label>
+                        <select id="assign_role_name" name="role_name" required>
+                            {% for role in roles %}
+                                <option value="{{ role.name }}">{{ role.name }}</option>
+                            {% else %}
+                                <option value="" disabled selected>Create role first</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="acl-btn" {% if not roles %}disabled{% endif %}>Add User</button>
+                </form>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Assigned Role</th>
+                        <th>Password</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for ur in user_roles %}
+                        <tr>
+                            <td><span class="acl-tag-user">USER</span> <strong>{{ ur.user_id }}</strong></td>
+                            <td><span class="acl-tag-role">ROLE</span> {{ ur.role_name }}</td>
+                            <td>{{ "Set" if ur.has_pw else "External" }}</td>
+                            <td>
+                                <form method="post" style="margin:0;">
+                                    <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
+                                    <input type="hidden" name="op" value="remove_user_role">
+                                    <input type="hidden" name="assign_id" value="{{ ur.id }}">
+                                    <button type="submit" class="acl-del">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4">No users assigned to roles yet.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <div class="acl-field">
-          <label for="description">Description</label>
-          <input type="text" id="description" name="description" placeholder="Optional note">
-        </div>
-        <button type="submit" class="acl-btn">Add Role</button>
-      </form>
-      <table>
-        <thead><tr><th>Role</th><th>Description</th><th>Action</th></tr></thead>
-        <tbody>
-          {% for role in roles %}
-          <tr>
-            <td><span class="acl-tag-role">ROLE</span> <strong>{{ role.name }}</strong></td>
-            <td>{{ role.description }}</td>
-            <td>
-              <form method="post" style="margin:0;">
+
+        <div class="acl-card">
+            <h2>3. Grant Database Access</h2>
+            <form method="post">
                 <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
-                <input type="hidden" name="op" value="delete_role">
-                <input type="hidden" name="role_name" value="{{ role.name }}">
-                <button type="submit" class="acl-del">Delete</button>
-              </form>
-            </td>
-          </tr>
-          {% else %}
-          <tr><td colspan="3">No roles created yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-
-    <div class="acl-card">
-      <h2>2. Add User &amp; Assign Role</h2>
-      <form method="post" class="acl-row">
-        <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
-        <input type="hidden" name="op" value="assign_user_role">
-        <div class="acl-field">
-          <label for="user_id">User ID</label>
-          <input type="text" id="user_id" name="user_id" placeholder="e.g. alice" required>
-        </div>
-        <div class="acl-field">
-          <label for="default_password">Default Password</label>
-          <input type="password" id="default_password" name="default_password" placeholder="Set password">
-        </div>
-        <div class="acl-field">
-          <label for="assign_role_name">Role</label>
-          <select id="assign_role_name" name="role_name" required>
-            {% for role in roles %}
-            <option value="{{ role.name }}">{{ role.name }}</option>
-            {% else %}
-            <option value="" disabled selected>Create role first</option>
-            {% endfor %}
-          </select>
-        </div>
-        <button type="submit" class="acl-btn" {% if not roles %}disabled{% endif %}>Add User</button>
-      </form>
-      <table>
-        <thead><tr><th>User ID</th><th>Assigned Role</th><th>Password</th><th>Action</th></tr></thead>
-        <tbody>
-          {% for ur in user_roles %}
-          <tr>
-            <td><span class="acl-tag-user">USER</span> <strong>{{ ur.user_id }}</strong></td>
-            <td><span class="acl-tag-role">ROLE</span> {{ ur.role_name }}</td>
-            <td>{{ "Set" if ur.has_pw else "External" }}</td>
-            <td>
-              <form method="post" style="margin:0;">
-                <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
-                <input type="hidden" name="op" value="remove_user_role">
-                <input type="hidden" name="assign_id" value="{{ ur.id }}">
-                <button type="submit" class="acl-del">Remove</button>
-              </form>
-            </td>
-          </tr>
-          {% else %}
-          <tr><td colspan="4">No users assigned to roles yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="acl-card">
-    <h2>3. Grant Database Access</h2>
-    <form method="post">
-      <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
-      <input type="hidden" name="op" value="add_acl">
-      <div class="acl-grid">
-        <div>
-          <label for="subject_type">Grant To</label>
-          <select id="subject_type" name="subject_type" onchange="toggleSubjectInput()">
-            <option value="role">Role</option>
-            <option value="user">User ID</option>
-          </select>
-        </div>
-        <div>
-          <label id="subject_label" for="role_select">Select Role</label>
-          <select id="role_select" name="role_select">
-            {% for role in roles %}<option value="{{ role.name }}">{{ role.name }}</option>{% endfor %}
-          </select>
-          <input type="text" id="user_input" name="user_input" placeholder="e.g. alice" style="display:none;">
-        </div>
-        <div>
-          <label for="db_name">Database</label>
-          <select id="db_name" name="db_name">
-            <option value="*">* (All Databases)</option>
-            {% for db_name, info in sorted_dbs %}
-            <option value="{{ db_name }}">[{{ info.category }}] {{ info.short_name }} ({{ db_name }})</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="acl-check">
-          <input type="checkbox" id="allow_sql" name="allow_sql" value="1" checked>
-          <label for="allow_sql" style="margin:0;">Allow SQL</label>
-        </div>
-        <div><button type="submit" class="acl-btn">Grant Access</button></div>
-      </div>
-    </form>
-  </div>
-
-  <div class="acl-card">
-    <h2>Active Database Access Rules ({{ rules|length }})</h2>
-    <table>
-      <thead><tr><th>Role / User</th><th>Target Database</th><th>Permissions</th><th>Action</th></tr></thead>
-      <tbody>
-        {% for r in rules %}
-        <tr>
-          <td>
-            <span class="{{ 'acl-tag-role' if r.subject_type == 'role' else 'acl-tag-user' }}">{{ r.subject_type|upper }}</span>
-            <strong>{{ r.subject_value }}</strong>
-          </td>
-          <td>
-            {% if r.db_name == "*" %}All Databases (*)
-            {% elif r.cat_info %}{{ r.cat_info.category }} / <strong>{{ r.cat_info.short_name }}</strong> <code>({{ r.db_name }})</code>
-            {% else %}{{ r.db_name }}{% endif %}
-          </td>
-          <td>
-            {% if r.allow_sql %}<span class="acl-badge-sql">Read + Custom SQL</span>
-            {% else %}<span class="acl-badge-read">Read Only</span>{% endif %}
-          </td>
-          <td>
-            <form method="post" style="margin:0;">
-              <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
-              <input type="hidden" name="op" value="delete_acl">
-              <input type="hidden" name="rule_id" value="{{ r.id }}">
-              <button type="submit" class="acl-del">Revoke</button>
+                <input type="hidden" name="op" value="add_acl">
+                <div class="acl-grid">
+                    <div>
+                        <label for="subject_type">Grant To</label>
+                        <select id="subject_type" name="subject_type" onchange="toggleSubjectInput()">
+                            <option value="role">Role</option>
+                            <option value="user">User ID</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="subject_label" for="role_select">Select Role</label>
+                        <select id="role_select" name="role_select">
+                            {% for role in roles %}
+                                <option value="{{ role.name }}">{{ role.name }}</option>{% endfor %}
+                        </select>
+                        <input type="text" id="user_input" name="user_input" placeholder="e.g. alice"
+                               style="display:none;">
+                    </div>
+                    <div>
+                        <label>Databases</label>
+                        <input type="hidden" id="db_names_hidden" name="db_names" value="">
+                        <details class="db-dropdown" id="db_dropdown">
+                            <summary id="db_dropdown_label">Select databases...</summary>
+                            <div class="db-menu">
+                                <label>
+                                    <input type="checkbox" name="db_name" value="*" onchange="updateDbLabel()">
+                                    <strong>* (All Databases)</strong>
+                                </label>
+                                {% for db_name, info in sorted_dbs %}
+                                    <label>
+                                        <input type="checkbox" name="db_name" value="{{ db_name }}"
+                                               onchange="updateDbLabel()">
+                                        <span>[{{ info.category }}] {{ info.short_name }} <code>({{ db_name }})</code></span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </details>
+                    </div>
+                    <div class="acl-check">
+                        <input type="checkbox" id="allow_sql" name="allow_sql" value="1" checked>
+                        <label for="allow_sql" style="margin:0;">Allow SQL</label>
+                    </div>
+                    <div>
+                        <button type="submit" class="acl-btn">Grant Access</button>
+                    </div>
+                </div>
             </form>
-          </td>
-        </tr>
-        {% else %}
-        <tr><td colspan="4">No dynamic access rules defined yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+        </div>
 
-<script>{% include "acl_script.js" %}</script>
+        <div class="acl-card">
+            <h2>Active Database Access Rules ({{ rules|length }})</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>Role / User</th>
+                    <th>Target Database</th>
+                    <th>Permissions</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for r in rules %}
+                    <tr>
+                        <td>
+                            <span class="{{ 'acl-tag-role' if r.subject_type == 'role' else 'acl-tag-user' }}">{{ r.subject_type|upper }}</span>
+                            <strong>{{ r.subject_value }}</strong>
+                        </td>
+                        <td>
+                            {% if r.db_name == "*" %}All Databases (*)
+                                {% elif r.cat_info %}{{ r.cat_info.category }} /
+                                <strong>{{ r.cat_info.short_name }}</strong> <code>({{ r.db_name }})</code>
+                            {% else %}{{ r.db_name }}{% endif %}
+                        </td>
+                        <td>
+                            {% if r.allow_sql %}<span class="acl-badge-sql">Read + Custom SQL</span>
+                            {% else %}<span class="acl-badge-read">Read Only</span>{% endif %}
+                        </td>
+                        <td>
+                            <form method="post" style="margin:0;">
+                                <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
+                                <input type="hidden" name="op" value="delete_acl">
+                                <input type="hidden" name="rule_id" value="{{ r.id }}">
+                                <button type="submit" class="acl-del">Revoke</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">No dynamic access rules defined yet.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>{% include "acl_script.js" %}</script>
+
 {% endblock %}

@@ -64,7 +64,11 @@ def menu_links(datasette, actor):
             {
                 "href": datasette.urls.path("/-/change-password"),
                 "label": "Change Password",
-            }
+            },
+            {
+                "href": datasette.urls.path("/-/logout"),
+                "label": "Log out",
+            },
         ]
         if await check_admin(datasette, actor):
             links.insert(
@@ -263,30 +267,64 @@ async def access_control_view(scope, receive, datasette, request):
                     datasette.urls.path("/-/access-control?msg=User+removed+from+role")
                 )
 
+
+
         elif op == "add_acl":
+
+            raw_dbs = form.get("db_names", "")
+
+            db_names = [d.strip() for d in raw_dbs.split(",") if d.strip()]
+
             subject_type = form.get("subject_type", "role").strip()
+
             subject_value = (
+
                 form.get("role_select", "").strip()
+
                 if subject_type == "role"
+
                 else form.get("user_input", "").strip()
+
             )
-            db_name = form.get("db_name", "").strip()
+
             allow_sql = 1 if form.get("allow_sql") == "1" else 0
 
-            if subject_value and db_name:
-                await internal_db.execute_write(
-                    """
-                    INSERT INTO dyn_db_acl (subject_type, subject_value, db_name, allow_sql)
-                    VALUES (?, ?, ?, ?)
-                    ON CONFLICT(subject_type, subject_value, db_name)
-                    DO UPDATE SET allow_sql = excluded.allow_sql
-                    """,
-                    [subject_type, subject_value, db_name, allow_sql],
-                )
+            if subject_value and db_names:
+
+                for db_name in db_names:
+                    await internal_db.execute_write(
+
+                        """
+
+                        INSERT INTO dyn_db_acl (subject_type, subject_value, db_name, allow_sql)
+
+                        VALUES (?, ?, ?, ?)
+
+                        ON CONFLICT(subject_type, subject_value, db_name)
+
+                        DO UPDATE SET allow_sql = excluded.allow_sql
+
+                        """,
+
+                        [subject_type, subject_value, db_name, allow_sql],
+
+                    )
+
+                count = len(db_names)
+
                 return Response.redirect(
-                    datasette.urls.path("/-/access-control?msg=Access+rule+saved")
+
+                    datasette.urls.path(
+
+                        f"/-/access-control?msg=Saved+access+for+{count}+database(s)"
+
+                    )
+
                 )
-            message = "Please select a Role (or enter a User ID) and choose a database."
+
+            message = "Please select a Role (or enter a User ID) and at least one database."
+
+
 
         elif op == "delete_acl":
             rule_id = form.get("rule_id")
