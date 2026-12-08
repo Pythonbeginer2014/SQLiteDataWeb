@@ -4,6 +4,7 @@ import hmac
 import os
 import re
 import secrets
+import sqlite3
 from pathlib import Path
 
 from datasette import hookimpl
@@ -48,10 +49,9 @@ class EmptyCountResult:
         return iter(self.rows)
 
 
-def optimize_db(db: Database):
-    if getattr(db, "_optimized", False):
+def disable_count_queries(db: Database):
+    if getattr(db, "_count_disabled", False):
         return
-
     orig_execute = db.execute
 
     async def fast_execute(
@@ -74,14 +74,44 @@ def optimize_db(db: Database):
             log_sql_errors=log_sql_errors,
         )
 
-    db.execute = fast_execute
-
     async def fast_table_counts(limit=10):
         tables = await db.table_names()
         return {table: 0 for table in tables}
 
+    db.execute = fast_execute
     db.table_counts = fast_table_counts
-    db._optimized = True
+    db._count_disabled = True
+
+
+def make_inspect_stub(db_file: Path | None) -> dict:
+    if not db_file or not db_file.exists():
+        return {"hash": "0-0", "size": 0, "tables": {}}
+
+    stat = db_file.stat()
+    tables = {}
+    try:
+        with sqlite3.connect(f"file:{db_file.resolve()}?mode=ro", uri=True) as conn:
+            rows = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+            ).fetchall()
+            for (table_name,) in rows:
+                info = conn.execute(f'PRAGMA table_info("{table_name}")').fetchall()
+                tables[table_name] = {
+                    "name": table_name,
+                    "columns": [r[1] for r in info],
+                    "primary_keys": [r[1] for r in info if r[5]],
+                    "count": 0,
+                    "hidden": False,
+                    "fts_table": None,
+                }
+    except sqlite3.Error:
+        pass
+
+    return {
+        "hash": f"{stat.st_size}-{int(stat.st_mtime)}",
+        "size": stat.st_size,
+        "tables": tables,
+    }
 
 
 def make_db_info(db_file: Path) -> tuple[str, str, str]:
@@ -97,6 +127,8 @@ def make_db_info(db_file: Path) -> tuple[str, str, str]:
 
 def sync_databases(datasette):
     DB_FOLDER.mkdir(exist_ok=True)
+    if getattr(datasette, "inspect_data", None) is None:
+        datasette.inspect_data = {}
 
     found_files: dict[str, tuple[Path, str, str]] = {}
     for db_file in DB_FOLDER.rglob("*.db"):
@@ -111,7 +143,8 @@ def sync_databases(datasette):
                 path=str(db_file.resolve()),
                 is_mutable=False,
             )
-            optimize_db(db)
+            disable_count_queries(db)
+            datasette.inspect_data[db_name] = make_inspect_stub(db_file)
             datasette.add_database(db, name=db_name)
             MANAGED_DBS.add(db_name)
         DB_CATEGORIES[db_name] = {
@@ -123,6 +156,8 @@ def sync_databases(datasette):
     for db_name in list(removed_dbs):
         if db_name in datasette.databases:
             datasette.remove_database(db_name)
+        if getattr(datasette, "inspect_data", None):
+            datasette.inspect_data.pop(db_name, None)
         MANAGED_DBS.discard(db_name)
         DB_CATEGORIES.pop(db_name, None)
 
@@ -229,8 +264,14 @@ def extra_body_script(template):
 @hookimpl
 def startup(datasette):
     async def inner():
-        for db in datasette.databases.values():
-            optimize_db(db)
+        if getattr(datasette, "inspect_data", None) is None:
+            datasette.inspect_data = {}
+
+        for db_name, db in datasette.databases.items():
+            if db_name not in ("_internal", "_memory"):
+                disable_count_queries(db)
+                if db.path:
+                    datasette.inspect_data[db_name] = make_inspect_stub(Path(db.path))
 
         sync_databases(datasette)
 
@@ -274,7 +315,6 @@ def startup(datasette):
             """
         )
 
-        # Seed permanent admin account from ADMIN_PASSWORD env var (or default fallback)
         admin_pw = os.environ.get("ADMIN_PASSWORD")
         if admin_pw:
             await internal_db.execute_write(
