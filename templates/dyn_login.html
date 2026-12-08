@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — Company Data Portal{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .login-card {
+            max-width: 380px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background: #ffffff;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .login-card h1 {
+            margin-top: 0;
+            font-size: 1.4rem;
+        }
+
+        .login-card label {
+            display: block;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+
+        .login-card input[type="text"],
+        .login-card input[type="password"] {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .login-card button {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.6rem;
+            background: #0066cc;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .login-error {
+            color: #b91c1c;
+            background: #fef2f2;
+            padding: 0.6rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="login-card">
+        <h1 style="text-align: center">Internal Data Portal</h1>
+        <p>Sign in with your credentials to query the database.</p>
+
+        {% if error %}
+            <div class="login-error">{{ error }}</div>
+        {% endif %}
+
+        <form action="/-/dyn-login" method="post">
+            <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
+
+            <label for="user_id">Username</label>
+            <input type="text" id="user_id" name="user_id" required autofocus>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Log in</button>
+        </form>
+    </div>
+{% endblock %}
