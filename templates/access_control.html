@@ -1,289 +1,260 @@
 {% extends "base.html" %}
 {% block title %}Database Access Control{% endblock %}
 
-
-{% block content %}
+{% block extra_head %}
     <style>
-        .acl-wrap {
-            max-width: 1080px;
-            margin: 20px auto;
+        .acl-container {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .acl-msg {
+            background: #e6f4ea;
+            color: #137333;
+            border: 1px solid #ceead6;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
         }
 
         .acl-tabs {
             display: flex;
-            gap: 6px;
-            border-bottom: 1px solid #d0d7de;
+            border-bottom: 1px solid #d1d5db;
             margin-bottom: 20px;
+            gap: 4px;
         }
 
         .acl-tab {
             padding: 10px 18px;
             text-decoration: none;
-            color: #57606a;
+            color: #198754;
             font-weight: 600;
-            border: 1px solid transparent;
+            font-size: 14px;
+            border: 1px solid #e5e7eb;
             border-bottom: none;
             border-radius: 6px 6px 0 0;
-            background: #f6f8fa;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .acl-tab:hover {
-            color: #24292f;
-            background: #eaeef2;
+            background: #f9fafb;
         }
 
         .acl-tab.active {
-            color: #0969da;
-            background: #fff;
-            border-color: #d0d7de;
+            color: #0d6efd;
+            background: #ffffff;
+            border-color: #d1d5db;
             margin-bottom: -1px;
-            padding-bottom: 11px;
-        }
-
-        .acl-count {
-            background: #eaeef2;
-            color: #24292f;
-            padding: 1px 7px;
-            border-radius: 10px;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-
-        .acl-tab.active .acl-count {
-            background: #ddf4ff;
-            color: #0969da;
+            border-bottom: 1px solid #ffffff;
         }
 
         .acl-card {
-            background: #fff;
-            border: 1px solid #d0d7de;
-            border-radius: 6px;
-            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 20px 24px;
             margin-bottom: 24px;
         }
 
         .acl-card h2 {
-            margin-top: 0;
-            font-size: 1.15rem;
-            border-bottom: 1px solid #eaeef2;
-            padding-bottom: 10px;
-            margin-bottom: 16px;
+            margin: 0 0 18px 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
         }
 
-        .acl-row {
-            display: flex;
-            gap: 12px;
-            align-items: end;
-            margin-bottom: 18px;
-            flex-wrap: wrap;
-        }
-
-        .acl-grid {
+        .acl-form-grid {
             display: grid;
-            grid-template-columns: 130px 1fr 1.6fr auto auto;
-            gap: 12px;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 14px;
             align-items: end;
+            margin-bottom: 20px;
         }
 
-        .acl-field {
-            flex: 1;
-            min-width: 140px;
+        .acl-form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 2fr auto;
+            gap: 14px;
+            align-items: end;
+            margin-bottom: 20px;
         }
 
-        .acl-wrap label {
+        .acl-form-grid-access {
+            display: grid;
+            grid-template-columns: 140px 1fr 1.4fr auto auto;
+            gap: 14px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .acl-field label {
             display: block;
-            font-size: 0.85rem;
+            font-size: 13px;
             font-weight: 600;
-            margin-bottom: 4px;
+            color: #1f2937;
+            margin-bottom: 6px;
         }
 
-        .acl-wrap input[type="text"], .acl-wrap input[type="password"], .acl-wrap select {
+        .acl-field input[type="text"],
+        .acl-field input[type="password"],
+        .acl-field select {
             width: 100%;
-            padding: 7px 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-
-        .acl-check {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding-bottom: 7px;
-            white-space: nowrap;
-        }
-
-        .acl-btn {
-            cursor: pointer;
-            border: none;
-            border-radius: 4px;
-            padding: 8px 16px;
-            font-weight: 600;
-            background: #0969da;
-            color: #fff;
-            white-space: nowrap;
-        }
-
-        .acl-del {
-            cursor: pointer;
-            border: none;
-            border-radius: 4px;
-            padding: 4px 10px;
-            font-size: 0.8rem;
-            background: #cf222e;
-            color: #fff;
-        }
-
-        .acl-card table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 12px;
-            border: 1px solid #d0d7de;
+            height: 38px;
+            padding: 6px 12px;
+            border: 1px solid #d1d5db;
             border-radius: 6px;
-            overflow: hidden;
+            font-size: 14px;
+            box-sizing: border-box;
+            background: #ffffff;
         }
 
-        .acl-card th, .acl-card td {
-            text-align: left;
-            padding: 10px 14px;
-            border-bottom: 1px solid #d0d7de;
-            vertical-align: middle;
-        }
-
-        .acl-card th {
-            background: #f6f8fa;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #57606a;
-        }
-
-        .acl-card tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .acl-card tbody tr:hover {
-            background: #f6f8fa;
-        }
-
-        .acl-tag-role {
-            background: #fbefff;
-            color: #8250df;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            margin-right: 4px;
-        }
-
-        .acl-tag-user {
-            background: #ddf4ff;
-            color: #0969da;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            margin-right: 4px;
-        }
-
-        .acl-badge-read {
-            background: #dafbe1;
-            color: #1a7f37;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-
-        .acl-badge-sql {
-            background: #fff8c5;
-            color: #9a6700;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-
-        .acl-banner {
-            background: #dafbe1;
-            border: 1px solid #4ac26b;
-            color: #1a7f37;
-            padding: 10px 14px;
-            border-radius: 4px;
-            margin-bottom: 16px;
-            font-weight: 600;
-        }
-
-        .db-dropdown {
+        .acl-multiselect {
             position: relative;
             width: 100%;
         }
 
-        .db-dropdown summary {
+        .acl-multiselect summary {
             list-style: none;
-            padding: 7px 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #fff;
+            height: 38px;
+            line-height: 24px;
+            padding: 6px 32px 6px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #ffffff;
             cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            box-sizing: border-box;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             user-select: none;
-            font-size: 0.95rem;
         }
 
-        .db-dropdown summary::-webkit-details-marker {
+        .acl-multiselect summary::-webkit-details-marker {
             display: none;
         }
 
-        .db-dropdown summary::after {
-            content: "▼";
-            font-size: 0.7rem;
-            color: #57606a;
-        }
-
-        .db-dropdown[open] summary::after {
-            content: "▲";
-        }
-
-        .db-menu {
+        .acl-multiselect summary::after {
+            content: "⌄";
             position: absolute;
-            top: 100%;
+            right: 12px;
+            top: 4px;
+            font-size: 16px;
+            color: #374151;
+            pointer-events: none;
+        }
+
+        .acl-multiselect-menu {
+            position: absolute;
+            top: calc(100% + 4px);
             left: 0;
             right: 0;
-            z-index: 50;
-            margin-top: 4px;
-            background: #fff;
-            border: 1px solid #d0d7de;
-            border-radius: 6px;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-            max-height: 240px;
+            max-height: 220px;
             overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 50;
             padding: 6px 0;
         }
 
-        .db-menu label {
-            display: flex;
+        .acl-multiselect-item {
+            display: flex !important;
             align-items: center;
             gap: 8px;
             padding: 6px 12px;
-            margin: 0;
-            font-weight: normal;
+            margin: 0 !important;
+            font-weight: 400 !important;
+            font-size: 14px;
             cursor: pointer;
-            font-size: 0.9rem;
         }
 
-        .db-menu label:hover {
-            background: #f6f8fa;
+        .acl-multiselect-item:hover {
+            background: #f3f4f6;
         }
 
-        @media (max-width: 900px) {
-            .acl-grid {
-                grid-template-columns: 1fr;
-            }
+        .acl-checkbox-inline {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+            cursor: pointer;
+        }
+
+        .acl-btn-primary {
+            height: 38px;
+            padding: 0 18px;
+            background: #0d6efd;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .acl-btn-primary:hover {
+            background: #0b5ed7;
+        }
+
+        .acl-btn-danger {
+            padding: 5px 12px;
+            background: #dc3545;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .acl-btn-danger:hover {
+            background: #bb2d3b;
+        }
+
+        .acl-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .acl-table th {
+            text-align: left;
+            background: #f3f4f6;
+            color: #374151;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .acl-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f3f4f6;
+            color: #111827;
+        }
+
+        .acl-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 6px;
+            text-transform: uppercase;
+        }
+
+        .acl-badge-user {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .acl-badge-role {
+            background: #f3e8ff;
+            color: #7e22ce;
         }
 
         .acl-pager {
@@ -291,155 +262,170 @@
             justify-content: space-between;
             align-items: center;
             margin-top: 12px;
-            font-size: 0.85rem;
-            color: #57606a;
+            font-size: 13px;
+            color: #6b7280;
         }
 
         .acl-pager-btns {
             display: flex;
-            gap: 6px;
+            gap: 8px;
         }
 
-        .acl-pager button {
-            padding: 5px 11px;
-            border: 1px solid #d0d7de;
-            background: #fff;
-            color: #24292f;
+        .acl-pager-btns button {
+            padding: 4px 10px;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
             border-radius: 4px;
             cursor: pointer;
-            font-weight: 600;
-            font-size: 0.82rem;
         }
 
-        .acl-pager button:hover:not(:disabled) {
-            background: #f6f8fa;
+        .acl-pager-btns button:disabled {
+            opacity: 0.5;
+            cursor: default;
         }
-
-        .acl-pager button:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
     </style>
+{% endblock %}
 
-    <div class="acl-wrap">
+{% block content %}
+    <div class="acl-container">
         <h1>Database Access Control</h1>
+
         {% if message %}
-            <div class="acl-banner">{{ message }}</div>{% endif %}
+            <div class="acl-msg">{{ message }}</div>
+        {% endif %}
 
-        <nav class="acl-tabs">
-            <a href="?tab=roles" class="acl-tab {{ 'active' if active_tab == 'roles' else '' }}">
-                1. Manage Roles <span class="acl-count"></span>
-            </a>
-            <a href="?tab=users" class="acl-tab {{ 'active' if active_tab == 'users' else '' }}">
-                2. Users &amp; Roles <span class="acl-count"></span>
-            </a>
-            <a href="?tab=access" class="acl-tab {{ 'active' if active_tab == 'access' else '' }}">
-                3. Database Access <span class="acl-count"></span>
-            </a>
-        </nav>
+        <div class="acl-tabs">
+            <a href="{{ urls.path('/-/access-control?tab=roles') }}"
+               class="acl-tab {% if active_tab == 'roles' %}active{% endif %}">1. Manage Roles</a>
+            <a href="{{ urls.path('/-/access-control?tab=access') }}"
+               class="acl-tab {% if active_tab == 'access' %}active{% endif %}">2. Database Access</a>
+            <a href="{{ urls.path('/-/access-control?tab=users') }}"
+               class="acl-tab {% if active_tab == 'users' %}active{% endif %}">3. Users &amp; Roles</a>
 
+        </div>
         {% if active_tab == "roles" %}
             <div class="acl-card">
                 <h2>Manage Roles</h2>
-                <form method="post" action="?tab=roles" class="acl-row">
+                <form method="post" class="acl-form-grid-2">
                     <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
                     <input type="hidden" name="op" value="add_role">
                     <div class="acl-field">
                         <label for="role_name">Role Name</label>
                         <input type="text" id="role_name" name="role_name" placeholder="e.g. analyst" required>
                     </div>
-                    <div class="acl-field" style="flex:2;">
+                    <div class="acl-field">
                         <label for="description">Description</label>
-                        <input type="text" id="description" name="description" placeholder="Optional note">
+                        <input type="text" id="description" name="description" placeholder="Optional description">
                     </div>
-                    <button type="submit" class="acl-btn">Add Role</button>
+                    <div>
+                        <button type="submit" class="acl-btn-primary">Add Role</button>
+                    </div>
                 </form>
-                <table>
+
+                <table class="acl-table">
                     <thead>
                     <tr>
-                        <th style="width:28%;">Role</th>
+                        <th>Role</th>
                         <th>Description</th>
-                        <th style="width:100px;">Action</th>
+                        <th>Action</th>
                     </tr>
                     </thead>
                     <tbody>
                     {% for role in roles %}
                         <tr>
-                            <td><span class="acl-tag-role">ROLE</span> <strong>{{ role.name }}</strong></td>
+                            <td><span class="acl-badge acl-badge-role">ROLE</span> <strong>{{ role.name }}</strong></td>
                             <td>{{ role.description }}</td>
                             <td>
-                                <form method="post" action="?tab=roles" style="margin:0;">
+                                <form method="post" style="margin:0;">
                                     <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
                                     <input type="hidden" name="op" value="delete_role">
                                     <input type="hidden" name="role_name" value="{{ role.name }}">
-                                    <button type="submit" class="acl-del">Delete</button>
+                                    <button type="submit" class="acl-btn-danger">Delete</button>
                                 </form>
                             </td>
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="3" style="text-align:center;color:#57606a;">No roles created yet.</td>
+                            <td colspan="3">No roles created yet.</td>
                         </tr>
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
         {% endif %}
+
         {% if active_tab == "users" %}
             <div class="acl-card">
                 <h2>Add User &amp; Assign Role</h2>
-                <form method="post" action="?tab=users" class="acl-row">
+                <form method="post" class="acl-form-grid">
                     <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
                     <input type="hidden" name="op" value="assign_user_role">
+                    <input type="hidden" name="role_names" id="role_names_hidden" value="">
+
                     <div class="acl-field">
                         <label for="user_id">User ID</label>
                         <input type="text" id="user_id" name="user_id" placeholder="e.g. alice" required>
                     </div>
+
                     <div class="acl-field">
                         <label for="default_password">Default Password</label>
                         <input type="password" id="default_password" name="default_password" placeholder="Set password">
                     </div>
+
                     <div class="acl-field">
-                        <label for="assign_role_name">Role</label>
-                        <select id="assign_role_name" name="role_name" required>
-                            {% for role in roles %}
-                                <option value="{{ role.name }}">{{ role.name }}</option>
-                            {% else %}
-                                <option value="" disabled selected>Create a role first</option>
-                            {% endfor %}
-                        </select>
+                        <label>Role</label>
+                        <details id="role_dropdown" class="acl-multiselect">
+                            <summary id="role_dropdown_label">{% if roles %}Select roles...{% else %}Create a role
+                                first{% endif %}</summary>
+                            <div class="acl-multiselect-menu">
+                                {% for role in roles %}
+                                    <label class="acl-multiselect-item">
+                                        <input type="checkbox" name="role_select_cb" value="{{ role.name }}"
+                                               onchange="updateRoleLabel()">
+                                        <span>{{ role.name }}</span>
+                                    </label>
+                                {% else %}
+                                    <div style="padding: 8px 12px; color: #6b7280; font-size: 13px;">Create a role
+                                        first
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </details>
                     </div>
-                    <button type="submit" class="acl-btn" {% if not roles %}disabled{% endif %}>Add User</button>
+
+                    <div>
+                        <button type="submit" class="acl-btn-primary">Add User</button>
+                    </div>
                 </form>
-                <table>
+
+                <table class="acl-table">
                     <thead>
                     <tr>
-                        <th style="width:30%;">User ID</th>
-                        <th style="width:30%;">Assigned Role</th>
+                        <th>User ID</th>
+                        <th>Assigned Role</th>
                         <th>Password Status</th>
-                        <th style="width:100px;">Action</th>
+                        <th>Action</th>
                     </tr>
                     </thead>
                     <tbody>
                     {% for ur in user_roles %}
                         <tr>
-                            <td><span class="acl-tag-user">USER</span> <strong>{{ ur.user_id }}</strong></td>
-                            <td><span class="acl-tag-role">ROLE</span> {{ ur.role_name }}</td>
+                            <td><span class="acl-badge acl-badge-user">USER</span> <strong>{{ ur.user_id }}</strong>
+                            </td>
+                            <td><span class="acl-badge acl-badge-role">ROLE</span> {{ ur.role_name }}</td>
                             <td>{{ "Set" if ur.has_pw else "External" }}</td>
                             <td>
-                                <form method="post" action="?tab=users" style="margin:0;">
+                                <form method="post" style="margin:0;">
                                     <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
                                     <input type="hidden" name="op" value="remove_user_role">
                                     <input type="hidden" name="assign_id" value="{{ ur.id }}">
-                                    <button type="submit" class="acl-del">Remove</button>
+                                    <button type="submit" class="acl-btn-danger">Remove</button>
                                 </form>
                             </td>
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="4" style="text-align:center;color:#57606a;">No users assigned to roles yet.
-                            </td>
+                            <td colspan="4">No users assigned to roles yet.</td>
                         </tr>
                     {% endfor %}
                     </tbody>
@@ -450,99 +436,90 @@
         {% if active_tab == "access" %}
             <div class="acl-card">
                 <h2>Grant Database Access</h2>
-                <form method="post" action="?tab=access">
+                <form method="post" class="acl-form-grid-access">
                     <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
                     <input type="hidden" name="op" value="add_acl">
-                    <div class="acl-grid">
-                        <div>
-                            <label for="subject_type">Grant To</label>
-                            <select id="subject_type" name="subject_type" onchange="toggleSubjectInput()">
-                                <option value="role">Role</option>
-                                <option value="user">User ID</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label id="subject_label" for="role_select">Select Role</label>
-                            <select id="role_select" name="role_select">
-                                {% for role in roles %}
-                                    <option value="{{ role.name }}">{{ role.name }}</option>{% endfor %}
-                            </select>
-                            <input type="text" id="user_input" name="user_input" placeholder="e.g. alice"
-                                   style="display:none;">
-                        </div>
-                        <div>
-                            <label>Databases</label>
-                            <input type="hidden" id="db_names_hidden" name="db_names" value="">
-                            <details class="db-dropdown" id="db_dropdown">
-                                <summary id="db_dropdown_label">Select databases...</summary>
-                                <div class="db-menu">
-                                    <label>
-                                        <input type="checkbox" name="db_name" value="*" onchange="updateDbLabel()">
-                                        <strong>* (All Databases)</strong>
+                    <input type="hidden" name="db_names" id="db_names_hidden" value="">
+
+                    <div class="acl-field">
+                        <label for="subject_type">Grant To</label>
+                        <select id="subject_type" name="subject_type" onchange="toggleSubjectInput()">
+                            <option value="role">Role</option>
+                        </select>
+                    </div>
+
+                    <div class="acl-field">
+                        <label id="subject_label" for="role_select">Select Role</label>
+                        <select id="role_select" name="role_select">
+                            {% for role in roles %}
+                                <option value="{{ role.name }}">{{ role.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="acl-field">
+                        <label>Databases</label>
+                        <details id="db_dropdown" class="acl-multiselect">
+                            <summary id="db_dropdown_label">Select databases...</summary>
+                            <div class="acl-multiselect-menu">
+                                {% for db_name, info in sorted_dbs %}
+                                    <label class="acl-multiselect-item">
+                                        <input type="checkbox" name="db_name" value="{{ db_name }}"
+                                               onchange="updateDbLabel()">
+                                        <span>[{{ info.category }}] {{ info.short_name }} ({{ db_name }})</span>
                                     </label>
-                                    {% for db_name, info in sorted_dbs %}
-                                        <label>
-                                            <input type="checkbox" name="db_name" value="{{ db_name }}"
-                                                   onchange="updateDbLabel()">
-                                            <span>[{{ info.category }}] {{ info.short_name }} <code>({{ db_name }})</code></span>
-                                        </label>
-                                    {% endfor %}
-                                </div>
-                            </details>
-                        </div>
-                        <div class="acl-check">
-                            <input type="checkbox" id="allow_sql" name="allow_sql" value="1" checked>
-                            <label for="allow_sql" style="margin:0;">Allow SQL</label>
-                        </div>
-                        <div>
-                            <button type="submit" class="acl-btn">Grant Access</button>
-                        </div>
+                                {% endfor %}
+                            </div>
+                        </details>
+                    </div>
+
+                    <div>
+                        <label class="acl-checkbox-inline">
+                            <input type="checkbox" name="allow_sql" value="1" checked>
+                            <span>Allow SQL</span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="acl-btn-primary">Grant Access</button>
                     </div>
                 </form>
-            </div>
 
-            <div class="acl-card">
                 <h2>Active Database Access Rules ({{ rules|length }})</h2>
-                <table>
+                <table class="acl-table">
                     <thead>
                     <tr>
-                        <th style="width:24%;">Role / User</th>
+                        <th>Role / User</th>
                         <th>Target Database</th>
-                        <th style="width:20%;">Permissions</th>
-                        <th style="width:100px;">Action</th>
+                        <th>Permissions</th>
+                        <th>Action</th>
                     </tr>
                     </thead>
                     <tbody>
                     {% for r in rules %}
                         <tr>
-                            <td>
-                                <span class="{{ 'acl-tag-role' if r.subject_type == 'role' else 'acl-tag-user' }}">{{ r.subject_type|upper }}</span>
-                                <strong>{{ r.subject_value }}</strong>
-                            </td>
+                            <td><span
+                                    class="acl-badge {% if r.subject_type == 'user' %}acl-badge-user{% else %}acl-badge-role{% endif %}">{{ r.subject_type|upper }}</span>
+                                <strong>{{ r.subject_value }}</strong></td>
                             <td>
                                 {% if r.db_name == "*" %}All Databases (*)
                                     {% elif r.cat_info %}{{ r.cat_info.category }} /
-                                    <strong>{{ r.cat_info.short_name }}</strong> <code>({{ r.db_name }})</code>
+                                    <strong>{{ r.cat_info.short_name }}</strong> ({{ r.db_name }})
                                 {% else %}{{ r.db_name }}{% endif %}
                             </td>
+                            <td>{% if r.allow_sql %}Read + Custom SQL{% else %}Read Only{% endif %}</td>
                             <td>
-                                {% if r.allow_sql %}<span class="acl-badge-sql">Read + Custom SQL</span>
-                                {% else %}<span class="acl-badge-read">Read Only</span>{% endif %}
-                            </td>
-                            <td>
-                                <form method="post" action="?tab=access" style="margin:0;">
+                                <form method="post" style="margin:0;">
                                     <input type="hidden" name="csrftoken" value="{{ csrftoken() }}">
                                     <input type="hidden" name="op" value="delete_acl">
                                     <input type="hidden" name="rule_id" value="{{ r.id }}">
-                                    <button type="submit" class="acl-del">Revoke</button>
+                                    <button type="submit" class="acl-btn-danger">Revoke</button>
                                 </form>
                             </td>
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="4" style="text-align:center;color:#57606a;">No dynamic access rules defined
-                                yet.
-                            </td>
+                            <td colspan="4">No dynamic access rules defined yet.</td>
                         </tr>
                     {% endfor %}
                     </tbody>
@@ -551,5 +528,6 @@
         {% endif %}
     </div>
 
-    <script>{% include "acl_script.js" %}</script>
+    <script src="{{ urls.path('/static/acl.js') }}"></script>
+
 {% endblock %}

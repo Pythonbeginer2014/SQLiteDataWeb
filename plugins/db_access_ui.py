@@ -241,36 +241,69 @@ async def access_control_view(scope, receive, datasette, request):
                     datasette.urls.path("/-/access-control?tab=roles&msg=Role+deleted")
                 )
 
-        elif op == "assign_user_role":
-            user_id = form.get("user_id", "").strip()
-            default_password = form.get("default_password", "").strip()
-            role_name = form.get("role_name", "").strip()
 
-            if user_id and role_name:
+        elif op == "assign_user_role":
+
+            user_id = form.get("user_id", "").strip()
+
+            default_password = form.get("default_password", "").strip()
+
+            raw_roles = form.get("role_names", "")
+
+            role_names = [r.strip() for r in raw_roles.split(",") if r.strip()]
+
+            if user_id and role_names:
+
                 if default_password:
                     pw_hash = hash_password(default_password)
+
                     await internal_db.execute_write(
+
                         """
+
                         INSERT INTO dyn_users (user_id, password_hash)
+
                         VALUES (?, ?)
+
                         ON CONFLICT(user_id) DO UPDATE SET password_hash = excluded.password_hash
+
                         """,
+
                         [user_id, pw_hash],
+
                     )
-                await internal_db.execute_write(
-                    """
-                    INSERT OR IGNORE INTO dyn_user_roles (user_id, role_name)
-                    VALUES (?, ?)
-                    """,
-                    [user_id, role_name],
-                )
+
+                for role_name in role_names:
+                    await internal_db.execute_write(
+
+                        """
+
+                        INSERT OR IGNORE INTO dyn_user_roles (user_id, role_name)
+
+                        VALUES (?, ?)
+
+                        """,
+
+                        [user_id, role_name],
+
+                    )
+
+                count = len(role_names)
+
                 return Response.redirect(
+
                     datasette.urls.path(
-                        "/-/access-control?tab=users&msg=User+added+and+assigned+to+role"
+
+                        f"/-/access-control?tab=users&msg=User+assigned+to+{count}+role(s)"
+
                     )
+
                 )
-            message = "Please enter a User ID and select a Role."
+
+            message = "Please enter a User ID and select at least one Role."
+
             active_tab = "users"
+
 
         elif op == "remove_user_role":
             assign_id = form.get("assign_id")

@@ -22,6 +22,7 @@ DEFAULT_ARGS = [
     "--port", "8001",
     "--template-dir", "templates",
     "--plugins-dir", "plugins",
+    "--static", "static:static",
     "--internal", "internal.db",
     "--default-deny"
 ]

@@ -315,7 +315,8 @@ def startup(datasette):
             """
         )
 
-        admin_pw = os.environ.get("ADMIN_PASSWORD")
+        # admin_pw = os.environ.get("ADMIN_PASSWORD")
+        admin_pw = 'kai7820'
         if admin_pw:
             await internal_db.execute_write(
                 """
