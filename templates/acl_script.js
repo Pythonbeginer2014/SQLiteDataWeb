@@ -37,3 +37,61 @@ document.addEventListener("click", function (e) {
         dd.open = false;
     }
 });
+
+
+document.addEventListener("DOMContentLoaded", function () {
+  const PAGE_SIZE = 15;
+
+  document.querySelectorAll(".acl-card table").forEach((table) => {
+    const tbody = table.querySelector("tbody");
+    if (!tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll("tr")).filter(
+      (r) => !r.querySelector("td[colspan]")
+    );
+    if (rows.length <= PAGE_SIZE) return;
+
+    let currentPage = 1;
+    const totalPages = Math.ceil(rows.length / PAGE_SIZE);
+
+    const pager = document.createElement("div");
+    pager.className = "acl-pager";
+
+    const info = document.createElement("span");
+    const btns = document.createElement("div");
+    btns.className = "acl-pager-btns";
+
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.textContent = "← Previous";
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.textContent = "Next →";
+
+    btns.appendChild(prevBtn);
+    btns.appendChild(nextBtn);
+    pager.appendChild(info);
+    pager.appendChild(btns);
+    table.parentNode.insertBefore(pager, table.nextSibling);
+
+    function renderPage(page) {
+      currentPage = Math.max(1, Math.min(page, totalPages));
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const end = start + PAGE_SIZE;
+
+      rows.forEach((row, idx) => {
+        row.style.display = idx >= start && idx < end ? "" : "none";
+      });
+
+      info.textContent = `Showing ${start + 1}–${Math.min(end, rows.length)} of ${rows.length} (Page ${currentPage} of ${totalPages})`;
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === totalPages;
+    }
+
+    prevBtn.addEventListener("click", () => renderPage(currentPage - 1));
+    nextBtn.addEventListener("click", () => renderPage(currentPage + 1));
+
+    renderPage(1);
+  });
+});

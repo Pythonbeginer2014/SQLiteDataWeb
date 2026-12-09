@@ -64,11 +64,7 @@ def menu_links(datasette, actor):
             {
                 "href": datasette.urls.path("/-/change-password"),
                 "label": "Change Password",
-            },
-            {
-                "href": datasette.urls.path("/-/logout"),
-                "label": "Log out",
-            },
+            }
         ]
         if await check_admin(datasette, actor):
             links.insert(
@@ -87,6 +83,18 @@ async def dyn_logout_view(scope, receive, datasette, request):
     response = Response.redirect(datasette.urls.path("/-/dyn-login"))
     response.set_cookie("ds_actor", "", max_age=0)
     return response
+
+
+@hookimpl
+def extra_body_script():
+    return """
+    document.querySelectorAll('form[action$="/-/logout"]').forEach(f => {
+        f.addEventListener('submit', function(e) {
+            e.preventDefault();
+            window.location.href = f.action;
+        });
+    });
+    """
 
 
 @hookimpl
@@ -189,6 +197,9 @@ async def access_control_view(scope, receive, datasette, request):
 
     internal_db = datasette.get_internal_database()
     db_categories = getattr(datasette, "_db_categories", {})
+    active_tab = request.args.get("tab", "roles")
+    if active_tab not in ("roles", "users", "access"):
+        active_tab = "roles"
     message = ""
 
     if request.method == "POST":
@@ -208,9 +219,10 @@ async def access_control_view(scope, receive, datasette, request):
                     [role_name, description],
                 )
                 return Response.redirect(
-                    datasette.urls.path("/-/access-control?msg=Role+saved")
+                    datasette.urls.path("/-/access-control?tab=roles&msg=Role+saved")
                 )
             message = "Please enter a role name."
+            active_tab = "roles"
 
         elif op == "delete_role":
             role_name = form.get("role_name", "").strip()
@@ -226,7 +238,7 @@ async def access_control_view(scope, receive, datasette, request):
                     [role_name],
                 )
                 return Response.redirect(
-                    datasette.urls.path("/-/access-control?msg=Role+deleted")
+                    datasette.urls.path("/-/access-control?tab=roles&msg=Role+deleted")
                 )
 
         elif op == "assign_user_role":
@@ -253,9 +265,12 @@ async def access_control_view(scope, receive, datasette, request):
                     [user_id, role_name],
                 )
                 return Response.redirect(
-                    datasette.urls.path("/-/access-control?msg=User+added+and+assigned+to+role")
+                    datasette.urls.path(
+                        "/-/access-control?tab=users&msg=User+added+and+assigned+to+role"
+                    )
                 )
             message = "Please enter a User ID and select a Role."
+            active_tab = "users"
 
         elif op == "remove_user_role":
             assign_id = form.get("assign_id")
@@ -264,67 +279,42 @@ async def access_control_view(scope, receive, datasette, request):
                     "DELETE FROM dyn_user_roles WHERE id = ?", [assign_id]
                 )
                 return Response.redirect(
-                    datasette.urls.path("/-/access-control?msg=User+removed+from+role")
+                    datasette.urls.path(
+                        "/-/access-control?tab=users&msg=User+removed+from+role"
+                    )
                 )
 
-
-
         elif op == "add_acl":
-
             raw_dbs = form.get("db_names", "")
-
             db_names = [d.strip() for d in raw_dbs.split(",") if d.strip()]
 
             subject_type = form.get("subject_type", "role").strip()
-
             subject_value = (
-
                 form.get("role_select", "").strip()
-
                 if subject_type == "role"
-
                 else form.get("user_input", "").strip()
-
             )
-
             allow_sql = 1 if form.get("allow_sql") == "1" else 0
 
             if subject_value and db_names:
-
                 for db_name in db_names:
                     await internal_db.execute_write(
-
                         """
-
                         INSERT INTO dyn_db_acl (subject_type, subject_value, db_name, allow_sql)
-
                         VALUES (?, ?, ?, ?)
-
                         ON CONFLICT(subject_type, subject_value, db_name)
-
                         DO UPDATE SET allow_sql = excluded.allow_sql
-
                         """,
-
                         [subject_type, subject_value, db_name, allow_sql],
-
                     )
-
                 count = len(db_names)
-
                 return Response.redirect(
-
                     datasette.urls.path(
-
-                        f"/-/access-control?msg=Saved+access+for+{count}+database(s)"
-
+                        f"/-/access-control?tab=access&msg=Saved+access+for+{count}+database(s)"
                     )
-
                 )
-
             message = "Please select a Role (or enter a User ID) and at least one database."
-
-
+            active_tab = "access"
 
         elif op == "delete_acl":
             rule_id = form.get("rule_id")
@@ -333,7 +323,9 @@ async def access_control_view(scope, receive, datasette, request):
                     "DELETE FROM dyn_db_acl WHERE id = ?", [rule_id]
                 )
                 return Response.redirect(
-                    datasette.urls.path("/-/access-control?msg=Access+rule+revoked")
+                    datasette.urls.path(
+                        "/-/access-control?tab=access&msg=Access+rule+revoked"
+                    )
                 )
 
     if not message and request.args.get("msg"):
@@ -393,6 +385,7 @@ async def access_control_view(scope, receive, datasette, request):
         await datasette.render_template(
             "access_control.html",
             {
+                "active_tab": active_tab,
                 "message": message,
                 "roles": roles,
                 "user_roles": user_roles,

@@ -1,0 +1,461 @@
+{% extends "default:base.html" %}
+
+{% block nav %}
+    {% if request and request.actor %}
+        <script>
+            if (localStorage.getItem("portal-theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        </script>
+
+        <button type="button" id="sidebar-open-btn" class="sidebar-toggle-btn" aria-label="Open menu">
+            &#9776;
+        </button>
+    {% endif %}
+
+    {{ super() }}
+
+    {% if request and request.actor %}
+        <style>
+            .sidebar-toggle-btn {
+                background: transparent !important;
+                border: 1px solid rgba(255, 255, 255, 0.35) !important;
+                color: #ffffff !important;
+                border-radius: 4px;
+                padding: 3px 9px !important;
+                margin-right: 12px !important;
+                font-size: 1.1rem;
+                line-height: 1.2;
+                cursor: pointer;
+            }
+
+            .sidebar-toggle-btn:hover {
+                background: rgba(255, 255, 255, 0.15) !important;
+            }
+
+            .perm-sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                bottom: 0 !important;
+                width: 240px !important;
+                background: #f6f8fa !important;
+                color: #24292f !important;
+                display: flex !important;
+                flex-direction: column !important;
+                z-index: 9999 !important;
+                border-right: 1px solid #d0d7de;
+                box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                text-align: left !important;
+                transform: translateX(-100%);
+                transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+            }
+
+            html.sidebar-open .perm-sidebar {
+                transform: translateX(0);
+            }
+
+            @media (min-width: 769px) {
+                html body {
+                    margin-left: 0;
+                    transition: margin-left 0.2s ease;
+                }
+
+                html.sidebar-open body {
+                    margin-left: 240px !important;
+                }
+            }
+
+            .perm-sidebar-header {
+                padding: 15px 16px 15px 20px;
+                font-size: 1.05rem;
+                font-weight: 700;
+                border-bottom: 1px solid #d0d7de;
+                background: #ffffff;
+                color: #24292f;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .perm-sidebar-header a {
+                color: #24292f !important;
+                text-decoration: none !important;
+            }
+
+            .sidebar-close-btn {
+                background: transparent !important;
+                border: none !important;
+                color: #57606a !important;
+                font-size: 1.3rem;
+                line-height: 1;
+                cursor: pointer;
+                padding: 2px 6px !important;
+                border-radius: 4px;
+            }
+
+            .sidebar-close-btn:hover {
+                background: #eaeef2 !important;
+                color: #24292f !important;
+            }
+
+            .perm-sidebar-user {
+                padding: 12px 20px;
+                font-size: 0.85rem;
+                color: #57606a;
+                border-bottom: 1px solid #d0d7de;
+            }
+
+            .perm-sidebar-user strong {
+                color: #24292f;
+            }
+
+            .perm-sidebar-nav {
+                list-style: none !important;
+                margin: 0 !important;
+                padding: 12px 10px !important;
+                flex: 1;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 4px;
+            }
+
+            .perm-sidebar-nav li {
+                margin: 0 !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+
+            .perm-sidebar-nav a,
+            .theme-toggle-btn {
+                display: block !important;
+                width: 100%;
+                text-align: left !important;
+                padding: 9px 12px !important;
+                border-radius: 6px;
+                color: #24292f !important;
+                text-decoration: none !important;
+                background: transparent !important;
+                border: none !important;
+                font-size: 0.92rem;
+                font-weight: 500;
+                cursor: pointer;
+                box-sizing: border-box;
+                font-family: inherit;
+            }
+
+            .perm-sidebar-nav a:hover,
+            .theme-toggle-btn:hover {
+                background: #eaeef2 !important;
+                color: #0969da !important;
+            }
+
+            .perm-sidebar-nav a.active {
+                background: #ddf4ff !important;
+                color: #0969da !important;
+                font-weight: 600;
+            }
+
+            .perm-sidebar-footer {
+                padding: 12px 10px;
+                border-top: 1px solid #d0d7de;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .perm-sidebar-footer a:hover {
+                background: #ffebe9 !important;
+                color: #cf222e !important;
+            }
+
+            header.app-header nav details,
+            header.app-header nav .nav-menu-wrapper,
+            header nav details {
+                display: none !important;
+            }
+
+            /* =========================================================
+               GLOBAL DARK MODE (Sidebar + Datasette + Custom Pages)
+               ========================================================= */
+            html.dark-mode,
+            html.dark-mode body {
+                background-color: #0d1117 !important;
+                color: #e6edf3 !important;
+            }
+
+            html.dark-mode a {
+                color: #58a6ff;
+            }
+
+            html.dark-mode header.app-header,
+            html.dark-mode footer.ft {
+                background-color: #161b22 !important;
+                border-color: #30363d !important;
+            }
+
+            html.dark-mode .perm-sidebar {
+                background: #161b22 !important;
+                color: #e6edf3 !important;
+                border-right-color: #30363d !important;
+            }
+
+            html.dark-mode .perm-sidebar-header {
+                background: #0d1117 !important;
+                color: #e6edf3 !important;
+                border-bottom-color: #30363d !important;
+            }
+
+            html.dark-mode .perm-sidebar-header a,
+            html.dark-mode .perm-sidebar-user strong {
+                color: #e6edf3 !important;
+            }
+
+            html.dark-mode .perm-sidebar-user {
+                color: #8b949e !important;
+                border-bottom-color: #30363d !important;
+            }
+
+            html.dark-mode .sidebar-close-btn {
+                color: #8b949e !important;
+            }
+
+            html.dark-mode .sidebar-close-btn:hover {
+                background: #30363d !important;
+                color: #ffffff !important;
+            }
+
+            html.dark-mode .perm-sidebar-nav a,
+            html.dark-mode .theme-toggle-btn {
+                color: #c9d1d9 !important;
+            }
+
+            html.dark-mode .perm-sidebar-nav a:hover,
+            html.dark-mode .theme-toggle-btn:hover {
+                background: #21262d !important;
+                color: #58a6ff !important;
+            }
+
+            html.dark-mode .perm-sidebar-nav a.active {
+                background: #1f6feb33 !important;
+                color: #58a6ff !important;
+            }
+
+            html.dark-mode .perm-sidebar-footer {
+                border-top-color: #30363d !important;
+            }
+
+            html.dark-mode .perm-sidebar-footer a:hover {
+                background: #da363333 !important;
+                color: #ff7b72 !important;
+            }
+
+            html.dark-mode .acl-card,
+            html.dark-mode .db-menu,
+            html.dark-mode .db-dropdown summary,
+            html.dark-mode .login-card,
+            html.dark-mode table.rows-and-columns,
+            html.dark-mode .facet-info,
+            html.dark-mode .export-links,
+            html.dark-mode pre,
+            html.dark-mode code {
+                background-color: #161b22 !important;
+                color: #e6edf3 !important;
+                border-color: #30363d !important;
+            }
+
+            html.dark-mode th,
+            html.dark-mode .acl-tab {
+                background-color: #21262d !important;
+                color: #c9d1d9 !important;
+                border-color: #30363d !important;
+            }
+
+            html.dark-mode .acl-tab.active {
+                background-color: #161b22 !important;
+                color: #58a6ff !important;
+            }
+
+            html.dark-mode td,
+            html.dark-mode tr {
+                border-color: #30363d !important;
+                background-color: #161b22 !important;
+                color: #e6edf3 !important;
+            }
+
+            html.dark-mode tbody tr:hover td,
+            html.dark-mode .db-menu label:hover {
+                background-color: #21262d !important;
+            }
+
+            html.dark-mode input[type="text"],
+            html.dark-mode input[type="password"],
+            html.dark-mode input[type="search"],
+            html.dark-mode select,
+            html.dark-mode textarea,
+            html.dark-mode .CodeMirror {
+                background-color: #0d1117 !important;
+                color: #e6edf3 !important;
+                border-color: #30363d !important;
+            }
+
+            html.dark-mode .acl-pager button {
+                background-color: #21262d !important;
+                color: #e6edf3 !important;
+                border-color: #30363d !important;
+            }
+
+            html.dark-mode .acl-card h2,
+            html.dark-mode .acl-tabs {
+                border-color: #30363d !important;
+            }
+
+            /* Fix dark-blue links, headings, and SQL syntax tokens in Dark Mode */
+            html.dark-mode a,
+            html.dark-mode a:link,
+            html.dark-mode a:visited,
+            html.dark-mode h1 a,
+            html.dark-mode h2 a,
+            html.dark-mode h3 a,
+            html.dark-mode td a,
+            html.dark-mode th a {
+                color: #58a6ff !important;
+            }
+
+            html.dark-mode a:hover {
+                color: #79c0ff !important;
+                text-decoration: underline;
+            }
+
+            html.dark-mode header.app-header a,
+            html.dark-mode header.app-header a:visited,
+            html.dark-mode footer.ft a {
+                color: #f0f6fc !important;
+            }
+
+            html.dark-mode h1,
+            html.dark-mode h2,
+            html.dark-mode h3,
+            html.dark-mode h4,
+            html.dark-mode p,
+            html.dark-mode li,
+            html.dark-mode label,
+            html.dark-mode span {
+                color: #e6edf3;
+            }
+
+            /* SQL Editor (CodeMirror) syntax highlighting in Dark Mode */
+            html.dark-mode .cm-s-default .cm-keyword {
+                color: #ff7b72 !important;
+            }
+
+            html.dark-mode .cm-s-default .cm-atom,
+            html.dark-mode .cm-s-default .cm-number {
+                color: #79c0ff !important;
+            }
+
+            html.dark-mode .cm-s-default .cm-string {
+                color: #a5d6ff !important;
+            }
+
+            html.dark-mode .cm-s-default .cm-variable,
+            html.dark-mode .cm-s-default .cm-variable-2,
+            html.dark-mode .cm-s-default .cm-def {
+                color: #e6edf3 !important;
+            }
+
+            html.dark-mode .CodeMirror-gutters {
+                background-color: #161b22 !important;
+                border-right-color: #30363d !important;
+            }
+
+            html.dark-mode .CodeMirror-cursor {
+                border-left-color: #e6edf3 !important;
+            }
+
+
+        </style>
+
+        <aside class="perm-sidebar" id="perm-sidebar" aria-label="Main Navigation">
+            <div class="perm-sidebar-header">
+                <a href="{{ urls.instance() }}">Data Portal</a>
+                <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Close menu">&times;
+                </button>
+            </div>
+            <div class="perm-sidebar-user">
+                Signed in as <strong>{{ request.actor.get("id") }}</strong>
+            </div>
+            <ul class="perm-sidebar-nav">
+                <li>
+                    <a href="{{ urls.instance() }}" class="{{ 'active' if request.path == '/' else '' }}">
+                        Home / Databases
+                    </a>
+                </li>
+                {% for link in menu_links() %}
+                    <li>
+                        <a href="{{ link.href }}" class="{{ 'active' if request.path == link.href else '' }}">
+                            {{ link.label }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="perm-sidebar-footer">
+                <button type="button" id="theme-toggle-btn" class="theme-toggle-btn">
+                    &#9790; Dark Mode
+                </button>
+                <ul class="perm-sidebar-nav" style="padding:0 !important;">
+                    <li>
+                        <a href="{{ urls.path('/-/logout') }}">Log out</a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <script>
+            (function () {
+                const openBtn = document.getElementById("sidebar-open-btn");
+                const closeBtn = document.getElementById("sidebar-close-btn");
+                const sidebar = document.getElementById("perm-sidebar");
+                const themeBtn = document.getElementById("theme-toggle-btn");
+
+                function syncThemeLabel() {
+                    if (!themeBtn) return;
+                    const isDark = document.documentElement.classList.contains("dark-mode");
+                    themeBtn.innerHTML = isDark ? "&#9728; Bright Mode" : "&#9790; Dark Mode";
+                }
+
+                syncThemeLabel();
+
+                if (themeBtn) {
+                    themeBtn.addEventListener("click", function () {
+                        const isDark = document.documentElement.classList.toggle("dark-mode");
+                        localStorage.setItem("portal-theme", isDark ? "dark" : "bright");
+                        syncThemeLabel();
+                    });
+                }
+
+                if (openBtn) {
+                    openBtn.addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        document.documentElement.classList.toggle("sidebar-open");
+                    });
+                }
+                if (closeBtn) {
+                    closeBtn.addEventListener("click", function () {
+                        document.documentElement.classList.remove("sidebar-open");
+                    });
+                }
+                document.addEventListener("click", function (e) {
+                    if (
+                        document.documentElement.classList.contains("sidebar-open") &&
+                        sidebar && !sidebar.contains(e.target) &&
+                        openBtn && !openBtn.contains(e.target)
+                    ) {
+                        document.documentElement.classList.remove("sidebar-open");
+                    }
+                });
+            })();
+        </script>
+    {% endif %}
+{% endblock %}

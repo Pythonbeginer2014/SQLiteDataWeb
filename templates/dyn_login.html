@@ -2,7 +2,7 @@
 
 {% block title %}Sign In — Company Data Portal{% endblock %}
 
-{% block extra_head %}
+{% block content %}
     <style>
         .login-card {
             max-width: 380px;
@@ -54,13 +54,19 @@
             border-radius: 4px;
             margin-bottom: 1rem;
         }
-    </style>
-{% endblock %}
 
-{% block content %}
+        /* Hide Datasette's top-right hamburger menu on the login screen */
+        header.app-header nav details,
+        header.app-header nav .nav-menu-wrapper,
+        header nav details {
+            display: none !important;
+        }
+
+    </style>
+
     <div class="login-card">
-        <h1 style="text-align: center">Internal Data Portal</h1>
-        <p>Sign in with your credentials to query the database.</p>
+        <h1>Internal Data Portal</h1>
+        <p>Sign in with your analyst credentials to query the database.</p>
 
         {% if error %}
             <div class="login-error">{{ error }}</div>
