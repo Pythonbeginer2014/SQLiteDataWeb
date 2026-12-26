@@ -84,3 +84,19 @@ async def read_books_by_category(
     result = await db.execute(stmt)
     books = result.scalars().all()
     return [{"id": b.id, "title": b.title} for b in books]
+
+
+
+
+from contextlib import asynccontextmanager
+
+# Convert the async generator get_db into a usable async context manager
+get_db_context = asynccontextmanager(get_db)
+
+async def my_normal_async_function(book_id: int):
+    async with get_db_context() as db:
+        stmt = select(Book).where(Book.id == book_id)
+        result = await db.execute(stmt)
+        book = result.scalar_one_or_none()
+        return book
+    # <-- Automatically finishes get_db() and closes the session here!
