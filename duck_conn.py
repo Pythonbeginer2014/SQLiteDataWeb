@@ -4,6 +4,10 @@ from contextlib import contextmanager
 from typing import Any, Generator
 import duckdb
 import pandas as pd
+from pathlib import Path
+
+script_root = Path(__file__).resolve().parent
+DUCKDB_PATH = f"{script_root}/mydbs/library.duckdb"
 
 class SmartSyncReadOnlyDB:
     """
@@ -16,7 +20,7 @@ class SmartSyncReadOnlyDB:
         self,
         memory_limit: str = "16GB",
         threads: int = 8,
-        temp_directory: str = r"D:/data/duckdb_temp",
+        temp_directory: str = f"{script_root}\\duckdb_temp",
     ):
         self.memory_limit = memory_limit
         self.threads = threads
@@ -33,7 +37,9 @@ class SmartSyncReadOnlyDB:
         return clean_path.lower().endswith((".sqlite", ".sqlite3", ".db"))
 
     def _open_new_connection(self, clean_path: str) -> duckdb.DuckDBPyConnection:
-        os.makedirs(self.temp_directory, exist_ok=True)
+        if not os.path.isdir(self.temp_directory):
+            os.makedirs(self.temp_directory)
+
         config = {
             "memory_limit": self.memory_limit,
             "threads": self.threads,
@@ -100,36 +106,19 @@ class SmartSyncReadOnlyDB:
 # Initialize cleanly with no default path
 duckdb_manager = SmartSyncReadOnlyDB(memory_limit="16GB", threads=8)
 
+if __name__ == '__main__':
+    try:
+        # 2. Next call (passing same path OR omitting db_path): keeps using db1!
+        df2 = duckdb_manager.read_df(
+            "SELECT count(*) AS total FROM books",
+            db_path=DUCKDB_PATH,
+        )
+        print(df2)
+        df3 = duckdb_manager.read_df("SELECT * FROM books LIMIT 10")
+        print(df3)
 
-from duckdb_pandas_db import duckdb_manager
-
-try:
-    # 1. First call: passes db_path -> opens db1 and remembers it
-    df1 = duckdb_manager.read_df(
-        "SELECT id, title FROM books WHERE category = ?",
-        db_path=r"D:/data/db1.sqlite",
-        params=["science"],
-    )
-
-    # 2. Next call (passing same path OR omitting db_path): keeps using db1!
-    df2 = duckdb_manager.read_df(
-        "SELECT count(*) AS total FROM books",
-        db_path=r"D:/data/db1.sqlite",
-    )
-    df3 = duckdb_manager.read_df("SELECT * FROM books LIMIT 10")
-
-    # 3. Pass a new db_path -> automatically closes db1 and switches to db2!
-    df4 = duckdb_manager.read_df(
-        "SELECT * FROM events WHERE year = ?",
-        db_path=r"D:/data/db2.sqlite",
-        params=[2026],
-    )
-
-    # 4. Subsequent calls without db_path keep using db2!
-    df5 = duckdb_manager.read_df("SELECT count(*) FROM events")
-
-finally:
-    duckdb_manager.close()
+    finally:
+        duckdb_manager.close()
 
 
 
