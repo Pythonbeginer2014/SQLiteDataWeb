@@ -10,6 +10,8 @@ import duckdb
 import pandas as pd
 
 
+# pip install duckdb duckdb-core-ext-sqlite
+
 script_root = Path(__file__).resolve().parent
 
 class SmartSyncReadOnlyDB:
